@@ -1,11 +1,10 @@
-<!doctype html>
-<html lang='en'>
-	<head>
-		<meta charset='utf-8' />
-		<meta name='viewport' content='width=device-width, initial-scale=1' />
-		<title>FedPilot</title>
-	</head>
-	<body>
-		<p>FedPilot Is not dead!</p>
-	</body>
-</html>
+---
+import { getEntry } from 'astro:content'
+import BlogArticle from '@/components/BlogArticle'
+import { FEDPILOT_POST_SLUG } from '@/utils'
+
+const post = await getEntry('blog', FEDPILOT_POST_SLUG)
+if (!post) throw new Error(`Missing blog post: ${FEDPILOT_POST_SLUG}`)
+---
+
+<BlogArticle post={post} />

@@ -1,4 +1,5 @@
 export { sluglify, unsluglify } from './sluglify'
 export { cn } from './cn'
 export { getCategories, getPosts, getTags, getPostByTag, filterPostsByCategory } from './post'
+export { FEDPILOT_POST_SLUG, getPostPath } from './postPath'
 export { remarkReadingTime } from './readTime'
