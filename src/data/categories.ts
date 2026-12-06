@@ -1,3 +1,2 @@
-// List of categories for blog posts
-// export const CATEGORIES = ['MLOps', 'DevOps', 'Linux', 'AI Engineering'] as const
-export const CATEGORIES = ['AI Engineering'] as const
+export const FEDERATED_LEARNING = 'Federated Learning'
+export const CATEGORIES = ['AI Engineering', FEDERATED_LEARNING] as const

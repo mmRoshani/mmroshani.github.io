@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
+import ListCategories from '@/components/ListCategories'
+import ListPosts from '@/components/ListPosts'
+import Pagination from '@/components/Pagination'
+import TitlePage from '@/components/TitlePage'
+import { FEDERATED_LEARNING } from '@/data/categories'
+import { siteConfig } from '@/data/site.config'
+import BaseLayout from '@/layouts/BaseLayout'
+import { filterPostsByCategory, sluglify } from '@/utils'
+
+export const getStaticPaths = (async ({ paginate }) => {
+	const posts = await filterPostsByCategory(FEDERATED_LEARNING.toLowerCase())
+	return paginate(posts, { pageSize: siteConfig.paginationSize })
+}) satisfies GetStaticPaths
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { page } = Astro.props
+---
+
+<BaseLayout title={FEDERATED_LEARNING}>
+	<TitlePage title={FEDERATED_LEARNING} />
+	<ListCategories activeCategory={sluglify(FEDERATED_LEARNING.toLowerCase())} />
+	<p><a class='underline' href='/fl/fedpilot'>FedPilot</a></p>
+	{
+		page.data.length > 0 ? (
+			<>
+				<ListPosts posts={page.data} />
+				<Pagination page={page} />
+			</>
+		) : (
+			<p>No federated learning posts yet.</p>
+		)
+	}
+</BaseLayout>

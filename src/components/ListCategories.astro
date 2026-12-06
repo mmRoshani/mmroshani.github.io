@@ -1,15 +1,16 @@
 ---
 import { getCategories } from '@/utils'
 import Category from '@/components/Category'
-const categories = await getCategories()
+import { FEDERATED_LEARNING } from '@/data/categories'
 
+const categories = new Set([...(await getCategories()), FEDERATED_LEARNING])
 const { activeCategory } = Astro.props
 ---
 
 <div class='relative flex flex-wrap min-w-full gap-5'>
 	<Category />
 	{
-		categories.map((category: string) => (
+		Array.from(categories, (category) => (
 			<Category name={category} activeCategory={activeCategory} />
 		))
 	}
