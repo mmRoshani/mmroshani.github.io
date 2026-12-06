@@ -21,7 +21,6 @@ const { page } = Astro.props
 <BaseLayout title={FEDERATED_LEARNING}>
 	<TitlePage title={FEDERATED_LEARNING} />
 	<ListCategories activeCategory={sluglify(FEDERATED_LEARNING.toLowerCase())} />
-	<p><a class='underline' href='/fl/fedpilot'>FedPilot</a></p>
 	{
 		page.data.length > 0 ? (
 			<>

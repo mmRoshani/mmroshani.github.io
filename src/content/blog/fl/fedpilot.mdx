@@ -1,0 +1,49 @@
+---
+heroImage: /src/assets/images/banners/fl/fedpilot.png
+category: Federated Learning
+description: >-
+  An introduction to FedPilot, a Ray-backed framework that lets you change how
+  federated clients communicate and where they run, one variable at a time.
+pubDate: 2026-12-06T00:00:00.000Z
+draft: false
+tags:
+  - Federated Learning
+  - FedPilot
+  - Ray
+  - Distributed Systems
+title: 'Introducing FedPilot: Topology-Aware Federated Learning on Ray'
+---
+
+Imagine three teams training a shared image classifier. Each has a different mix of labels, and each needs its training examples to stay on its own machines. They can train locally and exchange model updates, but two questions come up quickly. Who exchanges updates with whom? And where does that work run?
+
+**FedPilot** is a Ray-backed framework for running those experiments. It lets you describe the participants, their training behavior, and their communication graph separately from the resources that run them. You can start with one Ray cluster, then see what changes when the same graph spans several clusters.
+
+## Start with a training round
+
+The simplest experiment is a **star**. Each client starts the round with the current model, trains on its own data, and sends an update to a central server. The server combines the updates and distributes the resulting model for the next round. With [Federated Averaging (FedAvg)](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/federated_core/aggregators.md), clients with more examples can have more weight in the average.
+
+A star is a good baseline because there's one place to inspect the aggregated model. It also exposes a bottleneck. All the updates pass through the same server. In a **ring**, each participant exchanges updates with its neighbors instead. FedPilot also documents topologies where each node has a configured number of neighbors, or the graph is specified explicitly. The choice changes who can exchange updates and how quickly information travels through the federation. [FedPilot's executor guide](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/schemas_and_apps/applications_and_appfactory.md) describes how the framework maps those choices to a run.
+
+## Separate the graph from the machines
+
+FedPilot represents a participant as a **virtual node**. When the run needs that participant, it can create a stateful Ray actor that loads the model and local data partition. Ray placement groups let the run reserve resources for related work and choose whether to pack it together or spread it across machines. [Ray and virtual nodes](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/orchestration/ray_and_virtual_nodes.md) covers that lifecycle.
+
+That separation matters when two neighbors in the graph run on different clusters. The [Inter-Cluster Ray Fabric (ICRF)](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/federated_core/icrf.md) uses Ray's local communication and object store within a cluster and HTTP gateways between clusters. The neighbors stay the same from the training code's point of view. What changes is the transport, and with it the cost of each exchange.
+
+## What I would measure first
+
+Start with a small star run using a benchmark dataset such as CIFAR-10. Save the [experiment configuration](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/entry_and_config/configuration_reference.md) so you can repeat the baseline. Then change one thing at a time.
+
+| Change | What to compare |
+| --- | --- |
+| Give each client a different mix of labels | Accuracy and loss across rounds, with the model and topology held fixed |
+| Swap the star for a ring | Convergence and communication volume with the same data partitions |
+| Spread the same ring across Ray clusters | Round duration and inter-cluster traffic with the logical graph held fixed |
+
+FedPilot's [metrics export](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/dashboards_and_telemetry/metrics_exporting.md) covers round timing, resource usage, and network payload sizes. Measuring these alongside accuracy helps distinguish a training problem from a networking or scheduling problem.
+
+Keeping training examples local reduces what needs to move. Model updates can still reveal information, so decide who can see them and what they should learn before designing a deployment. The FedPilot docs discuss [differential privacy](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/security_and_privacy/differential_privacy.md) and [secure aggregation](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/security_and_privacy/cryptography.md) separately because they address different parts of that problem.
+
+## Try a baseline run
+
+The [FedPilot getting started guide](https://github.com/fedpilot/fedpilot.github.io/blob/main/docs/entry_and_config/getting_started.md) walks through setup, config validation, and running an experiment. Start with one cluster and a star, then use the baseline to decide whether your next question is about the model, the graph, or the machines it runs on.
